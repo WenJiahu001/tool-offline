@@ -205,15 +205,27 @@ export const tools: Tool[] = [
     hoverColor: 'group-hover:text-blue-600',
     icon: 'database',
   },
+  {
+    name: '随机成语学习',
+    description: '精选 1000 个高频易错成语，含拼音、释义、出处、例句、近反义词与收藏复习。',
+    route: '/idiom-learning',
+    category: '学习工具',
+    gradient: 'from-amber-500 to-orange-500',
+    iconBg: 'bg-amber-50',
+    iconColor: 'text-amber-600',
+    hoverColor: 'group-hover:text-amber-600',
+    icon: 'book-open',
+  },
 ]
 
-const categoryOrder = ['开发工具', '图片工具', 'PDF 工具', '实用工具']
+const categoryOrder = ['开发工具', '图片工具', 'PDF 工具', '实用工具', '学习工具']
 
 const categoryMeta: Record<string, { icon: string; description: string }> = {
   '开发工具': { icon: 'code', description: 'JSON、URL、Markdown 处理' },
   '图片工具': { icon: 'image', description: '压缩、裁剪、格式转换、隐私清除' },
   'PDF 工具': { icon: 'pdf', description: '合并、转换 PDF 文档' },
   '实用工具': { icon: 'utility', description: '二维码生成等日常工具' },
+  '学习工具': { icon: 'book-open', description: '成语积累与日常记忆练习' },
 }
 
 export function useTools() {

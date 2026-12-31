@@ -2,7 +2,7 @@
 import { ref, onMounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStorage } from '@vueuse/core'
-import { Code2, FileDiff, FileJson2, FileText, Image as ImageIcon, QrCode, ScanSearch, Shield, WandSparkles, Clock, Key, Binary, Search, HelpCircle, Keyboard, Database } from 'lucide-vue-next'
+import { Code2, FileDiff, FileJson2, FileText, Image as ImageIcon, QrCode, ScanSearch, Shield, WandSparkles, Clock, Key, Binary, Search, HelpCircle, Keyboard, Database, BookOpen } from 'lucide-vue-next'
 
 useSeoMeta({
   title: 'LocalTools - 免费且安全的在线图片处理与PDF工具箱',
@@ -170,6 +170,7 @@ const categoryIcons = {
   'PDF 工具': FileText,
   '开发工具': Code2,
   '实用工具': QrCode,
+  '学习工具': BookOpen,
 }
 
 const toolIcons = {
@@ -188,7 +189,8 @@ const toolIcons = {
   clock: Clock,
   key: Key,
   binary: Binary,
-  database: Database
+  database: Database,
+  'book-open': BookOpen
 }
 </script>
 

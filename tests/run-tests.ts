@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { tools } from '../composables/useTools'
@@ -7,6 +7,7 @@ import { formatFileSize } from '../utils/file'
 import { compareJsonObjects, smartFix, tryParseJson } from '../utils/json-tools'
 import { stringToBase64, base64ToString } from '../utils/base64-tools'
 import { parseJwt } from '../utils/jwt-tools'
+import { parseIdiomsTsv, pickRandomUnseenIdiom } from '../utils/idioms'
 import cronstrue from 'cronstrue'
 import 'cronstrue/locales/zh_CN'
 import { CronExpressionParser } from 'cron-parser'
@@ -135,6 +136,35 @@ const run = () => {
   // 3. 带有分号和注释符号的字符串，不应被拆行或误判为注释
   const sql3 = "SELECT 'hello;world', \"test -- comment\", `a#b` FROM users;"
   assert.equal(minifySql(sql3), "SELECT 'hello;world', \"test -- comment\", `a#b` FROM users;")
+
+  // 成语词库解析与数据完整性测试
+  const sampleTsv = [
+    '成语\t拼音\t释义\t出处\t例句\t近义词\t反义词',
+    '一蹴而就\tyī cù ér jiù\t踏一步就成功。\t《宋史》\t成功并非一蹴而就。\t一举成功、迎刃而解\t一事无成',
+    '一蹴而就\tyī cù ér jiù\t重复条目应被忽略\t\t\t\t',
+    '鬼斧神工\tguǐ fǔ shén gōng\t形容艺术技巧高超。\t\t\t巧夺天工\t',
+  ].join('\n')
+  const sampleIdioms = parseIdiomsTsv(sampleTsv)
+  assert.equal(sampleIdioms.length, 2)
+  assert.deepEqual(sampleIdioms[0].synonyms, ['一举成功', '迎刃而解'])
+  assert.deepEqual(sampleIdioms[0].antonyms, ['一事无成'])
+  assert.deepEqual(sampleIdioms[1].antonyms, [])
+  assert.equal(pickRandomUnseenIdiom(sampleIdioms, new Set(['一蹴而就']), () => 0)?.word, '鬼斧神工')
+  assert.equal(pickRandomUnseenIdiom(sampleIdioms, new Set(['一蹴而就', '鬼斧神工'])), null)
+
+  const idiomsRaw = readFileSync(join(process.cwd(), 'data', 'idioms.txt'), 'utf-8')
+  const idiomsLines = idiomsRaw.split(/\r?\n/).filter(line => line.trim().length > 0)
+  assert.equal(idiomsLines.length, 1001, 'data/idioms.txt 应包含 1 行表头和 1000 条成语')
+  for (const [idx, line] of idiomsLines.entries()) {
+    assert.equal(line.split('\t').length, 7, `data/idioms.txt 第 ${idx + 1} 行应为 7 列 TSV`)
+  }
+  const idioms = parseIdiomsTsv(idiomsRaw)
+  assert.equal(idioms.length, 1000, '解析后应恰好有 1000 条不重复成语')
+  for (const item of idioms) {
+    assert.ok(item.word.length === 4, `成语长度异常: ${item.word}`)
+    assert.ok(item.pinyin.length > 0, `缺少拼音: ${item.word}`)
+    assert.ok(item.explanation.length > 0, `缺少释义: ${item.word}`)
+  }
 
   console.log('tests passed')
 }
